@@ -1,0 +1,179 @@
+{
+  "id": "io.github.editvault.audio",
+  "name": "EditVault",
+  "version": "4.2.6",
+  "versionCode": 18,
+  "apiVersion": 1,
+  "author": "EditVault",
+  "description": "Audio and download source with NetEase 320k MP3 / Hi-Res FLAC, Internet Archive, JioSaavn, SoundCloud, Audius, and YouTube support. Verifies exact artist, title, version, and canonical timestamps while protecting Revera's request limits.",
+  "main": "main.js",
+  "category": "tools",
+  "tags": [
+    "edits",
+    "slowed",
+    "reverb",
+    "hardstyle",
+    "sped up",
+    "soundcloud",
+    "jiosaavn",
+    "timestamp-match"
+  ],
+  "changelog": "v4.2.6: Adds NetEase Cloud Music search (music.163.com) with full-length 320kbps MP3 and Hi-Res FLAC resolution via api.qijieya.cn (music-api.gdstudio.xyz failover) for global songs and 2025/2026 hardstyle/slowed edits, strict preview/size rejection, slow-cellular timeouts, and clean Archive.org parenthetical title search.",
+  "actions": [
+    {
+      "name": "audio.source",
+      "why": "Streams slowed, reverb, hardstyle, and custom YouTube edits"
+    },
+    {
+      "name": "download.source",
+      "why": "Provides ranked M4A/MP3 candidates for offline downloads"
+    },
+    {
+      "name": "network",
+      "hosts": [
+        "music.youtube.com",
+        "youtubei.googleapis.com",
+        "www.youtube.com",
+        "*.googlevideo.com",
+        "sponsor.ajay.app",
+        "www.jiosaavn.com",
+        "saavn.sumit.co",
+        "*.saavncdn.com",
+        "soundcloud.com",
+        "a-v2.sndcdn.com",
+        "api-v2.soundcloud.com",
+        "*.soundcloud.cloud",
+        "*.sndcdn.com",
+        "*.audius.co",
+        "pipedapi.kavin.rocks",
+        "pipedapi-libre.kavin.rocks",
+        "pipedapi.adminforge.de",
+        "api.piped.private.coffee",
+        "api.piped.yt",
+        "inv.nadeko.net",
+        "invidious.nerdvpn.de",
+        "yewtu.be",
+        "api.deezer.com",
+        "itunes.apple.com",
+        "archive.org",
+        "music.163.com",
+        "api.qijieya.cn",
+        "music-api.gdstudio.xyz",
+        "*.music.126.net"
+      ],
+      "why": "Searches audio sources, checks timestamps, and skips intros"
+    },
+    {
+      "name": "settings.page",
+      "why": "Configures quality, strict matching, intro skip, and API URL"
+    },
+    {
+      "name": "storage",
+      "why": "Caches matches, timestamps, intro offsets, and retry queues"
+    },
+    {
+      "name": "playback.events",
+      "why": "Detects track start to skip SponsorBlock intro segments"
+    },
+    {
+      "name": "playback.control",
+      "why": "Seeks past non-music intro segments when playback begins"
+    }
+  ],
+  "settings": [
+    {
+      "key": "source_mode",
+      "type": "choice",
+      "label": "Source mode",
+      "description": "Auto tries YouTube first and switches to JioSaavn, SoundCloud, and Audius automatically if YouTube triggers a bot check. Choose No-Captcha to skip YouTube completely.",
+      "options": [
+        "Auto (YouTube + No-Captcha)",
+        "No-Captcha (JioSaavn + SoundCloud + Audius)",
+        "YouTube only"
+      ],
+      "default": "Auto (YouTube + No-Captcha)",
+      "section": "playback"
+    },
+    {
+      "key": "match_strictness",
+      "type": "choice",
+      "label": "Match strictness (timestamp & artist)",
+      "description": "Strict requires exact artist/title/version and tight duration matching (±3.5s standard / ±3.0s edits) so wrong songs and out-of-sync edits never slip through. Balanced allows ±6s/±5s; Loose allows ±10s/±10s.",
+      "options": [
+        "Strict (recommended — never wrong song)",
+        "Balanced",
+        "Loose (rare uploads)"
+      ],
+      "default": "Strict (recommended — never wrong song)",
+      "section": "playback"
+    },
+    {
+      "key": "reject_unverified",
+      "type": "toggle",
+      "label": "Reject uncertain matches (never guess)",
+      "description": "When enabled, returns not-found instead of playing or downloading a track that fails artist, remix/version, or timestamp verification. Lets Revera try another source cleanly.",
+      "default": true,
+      "section": "playback"
+    },
+    {
+      "key": "reference_timestamps",
+      "type": "toggle",
+      "label": "Cross-check timestamps via Deezer ISRC / iTunes",
+      "description": "Verifies canonical studio track length using track ISRC on api.deezer.com (or itunes.apple.com when duration is missing) to catch wrong-length uploads.",
+      "default": true,
+      "section": "playback"
+    },
+    {
+      "key": "quality",
+      "type": "choice",
+      "label": "Audio quality",
+      "description": "Preferred audio stream codec. Opus offers strong quality at lower bitrates; Fast AAC / M4A maximizes compatibility.",
+      "options": [
+        "Best available",
+        "Fast AAC / M4A",
+        "Opus"
+      ],
+      "default": "Best available",
+      "section": "playback",
+      "role": "quality",
+      "perNetwork": true
+    },
+    {
+      "key": "skip_intros",
+      "type": "toggle",
+      "label": "Skip non-music intros (SponsorBlock)",
+      "description": "Queries sponsor.ajay.app for music_offtopic, intro, and preview segments. Deprioritizes intro-heavy uploads and seeks past leading segments on play.",
+      "default": true,
+      "section": "playback"
+    },
+    {
+      "key": "prefer_audio",
+      "type": "toggle",
+      "label": "Prefer Audio/Topic uploads over Music Videos",
+      "description": "Boosts Topic and Official Audio uploads and rejects Official Music Video, Lyric Video, Reaction, or Live results when cleaner versions exist.",
+      "default": true,
+      "section": "playback"
+    },
+    {
+      "key": "api_base_url",
+      "type": "text",
+      "label": "Custom Piped/Invidious API base URL",
+      "description": "Optional HTTPS endpoint (for example https://api.piped.private.coffee) used first when default hosts are rate-limited. New domains must also appear in manifest network.hosts.",
+      "default": ""
+    },
+    {
+      "key": "clear_cache",
+      "type": "button",
+      "label": "Clear cached matches",
+      "description": "Removes saved search results, cooldowns, reference timestamps, SponsorBlock intro segments, and retry fallback queues."
+    }
+  ],
+  "welcome": {
+    "message": "EditVault v4.2.6 adds NetEase Cloud Music search with full-length 320kbps MP3 (and Hi-Res FLAC when requested) across global songs and 2025/2026 hardstyle or slowed edits, backed by automatic failover and strict timestamp matching.",
+    "steps": [
+      "Move EditVault to the top of Audio and Download sources in Settings.",
+      "Keep Match strictness on Strict and Reject uncertain matches enabled so wrong songs are never downloaded.",
+      "When YouTube is bot-blocked, EditVault checks NetEase (320k MP3 / FLAC), Archive.org, JioSaavn, and Audius within your quota."
+    ]
+  }
+}
